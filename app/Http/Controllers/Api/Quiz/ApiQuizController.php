@@ -9,11 +9,18 @@ class ApiQuizController extends Controller
 {
     public function all()
     {
-        $quizzes = Quiz::all(['id', 'title', 'minimum_score', 'success_message', 'failed_message']);
-//        $quizzes = Quiz::with(['questions' => function ($q) {
-//            $q->with('choices');
-//        }])->get();
-
+        $quizzes = Quiz::all(['id', 'title', 'level'])->shuffle();
         return response()->json($quizzes);
+    }
+
+    public function one(int $id)
+    {
+        $quiz = Quiz::where('id', $id)
+            ->with(['questions:id,title' => function ($q) {
+                $q->with('choices:id,value');
+            }])
+            ->get(['id', 'title']);
+
+        return response()->json($quiz);
     }
 }
